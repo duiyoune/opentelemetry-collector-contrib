@@ -50,7 +50,7 @@ func (e *metricsExporter) start(ctx context.Context, _ component.Host) error {
 		}
 
 		ttlExpr := internal.GenerateTTLExpr(e.cfg.TTL, "TimeUnix")
-		err := metrics.NewMetricsTable(ctx, e.tablesConfig, database, "InnoDB", ttlExpr, e.db)
+		err = metrics.NewMetricsTable(ctx, e.tablesConfig, database, "InnoDB", ttlExpr, e.db)
 		if err != nil {
 			return err
 		}

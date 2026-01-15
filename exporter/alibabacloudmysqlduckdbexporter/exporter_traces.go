@@ -227,9 +227,8 @@ func renderInsertTracesSQL(cfg *Config) string {
 }
 
 func renderCreateTracesTableSQL(cfg *Config) string {
-	ttlExpr := internal.GenerateTTLExpr(cfg.TTL, "Timestamp")
 	return fmt.Sprintf(sqltemplates.TracesCreateTable,
-		cfg.database(), cfg.TracesTableName, ttlExpr)
+		cfg.database(), cfg.TracesTableName)
 }
 
 func createTraceTables(ctx context.Context, cfg *Config, db *sql.DB) error {

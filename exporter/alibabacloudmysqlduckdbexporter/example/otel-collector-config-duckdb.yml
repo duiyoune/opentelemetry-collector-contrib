@@ -1,0 +1,38 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: "0.0.0.0:4317"
+      http:
+        endpoint: "0.0.0.0:4318"
+
+processors:
+  batch:
+
+exporters:
+  alibabacloudmysqlduckdb:
+    # DSN格式: user:password@tcp(host:port)/database?params
+    # DuckDB示例（请替换为实际连接信息）
+    dsn: "user:password@tcp(localhost:3306)/path/to/database.duckdb?charset=utf8mb4&parseTime=True&loc=Local"
+    database: "otel"
+    create_schema: true
+    logs_table_name: "my_java_logs"
+    # 连接池配置（可选）
+    max_open_conns: 10
+    max_idle_conns: 5
+    conn_max_lifetime: 5m
+    # 超时配置（可选）
+    timeout: 5s
+    # 重试配置（可选）
+    retry_on_failure:
+      enabled: true
+      initial_interval: 5s
+      max_interval: 30s
+      max_elapsed_time: 300s
+
+service:
+  pipelines:
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [alibabacloudmysqlduckdb]

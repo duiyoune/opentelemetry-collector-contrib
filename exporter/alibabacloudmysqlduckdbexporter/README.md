@@ -42,9 +42,8 @@ exporters:
       exponential_histogram:
         name: "otel_metrics_exponential_histogram"
     
-    # TTL (Time To Live) for data retention. Note: MySQL doesn't support TTL natively.
-    # This is for DuckDB compatibility. Format: 30m, 48h, etc. 0 means no TTL.
-    ttl: 0
+    # TTL is not supported in MySQL or DuckDB. This field is ignored if set.
+    # ttl: 0
     
     # Create schema automatically (database and tables)
     create_schema: true

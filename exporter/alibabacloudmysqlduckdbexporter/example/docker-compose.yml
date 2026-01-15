@@ -1,0 +1,84 @@
+version: "3"
+
+networks:
+  otel-mysql:
+    driver: bridge
+
+services:
+  otelcollector:
+    build:
+      context: ../../../local
+      dockerfile: ../exporter/alibabacloudmysqlduckdbexporter/example/Dockerfile
+    # 或者使用已构建的镜像
+    # image: otelcontribcol:latest
+    container_name: otel
+    command:
+      - "--config=/etc/otel-collector-config.yml"
+      - "--set=service.telemetry.logs.level=INFO"
+    volumes:
+      - ./otel-collector-config.yml:/etc/otel-collector-config.yml
+    ports:
+      - "4317:4317"   # OTLP gRPC receiver
+      - "4318:4318"   # OTLP HTTP receiver
+      - "1888:1888"   # pprof extension
+      - "13133:13133" # health_check extension
+      - "55679:55679" # zpages extension
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - otel-mysql
+
+  # MySQL数据库（用于测试，生产环境请使用阿里云RDS）
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: otel
+      MYSQL_USER: otel
+      MYSQL_PASSWORD: CHenzijie990
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - otel-mysql
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  # 日志生成器（用于测试）
+  flog:
+    image: mingrammer/flog:0.4.3
+    command: ["--format=json", "--loop", "--delay=100ms"]
+    networks:
+      - otel-mysql
+    depends_on:
+      - otelcollector
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Traces生成器（用于测试）
+  telemetrygen:
+    build:
+      context: ../../../cmd/telemetrygen/
+    command:
+      - traces
+      - --otlp-endpoint=otelcollector:4317
+      - --otlp-insecure
+      - --rate=10
+      - --duration=1h
+    networks:
+      - otel-mysql
+    depends_on:
+      - otelcollector
+
+volumes:
+  mysql_data:

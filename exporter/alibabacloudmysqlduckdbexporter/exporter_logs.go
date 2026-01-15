@@ -207,9 +207,8 @@ func (e *logsExporter) renderInsertLogsSQL() {
 }
 
 func renderCreateLogsTableSQL(cfg *Config) string {
-	ttlExpr := internal.GenerateTTLExpr(cfg.TTL, "TimestampTime")
 	return fmt.Sprintf(sqltemplates.LogsCreateTable,
-		cfg.database(), cfg.LogsTableName, ttlExpr)
+		cfg.database(), cfg.LogsTableName)
 }
 
 func createLogsTable(ctx context.Context, cfg *Config, db *sql.DB) error {

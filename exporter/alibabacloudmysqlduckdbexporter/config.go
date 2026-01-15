@@ -47,8 +47,7 @@ type Config struct {
 	// and should not be used. To set the metrics tables name,
 	// use the MetricsTables parameter instead.
 	MetricsTableName string `mapstructure:"metrics_table_name"`
-	// TTL is The data time-to-live example 30m, 48h. 0 means no ttl.
-	// Note: MySQL doesn't support TTL natively, this is for DuckDB compatibility.
+	// TTL is not supported in MySQL or DuckDB. This field is kept for backward compatibility but will be ignored.
 	TTL time.Duration `mapstructure:"ttl"`
 	// CreateSchema if set to true will run the DDL for creating the database and tables. default is true.
 	CreateSchema bool `mapstructure:"create_schema"`

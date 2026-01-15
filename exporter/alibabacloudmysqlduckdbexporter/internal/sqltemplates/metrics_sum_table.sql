@@ -22,4 +22,3 @@ CREATE TABLE IF NOT EXISTS `%s`.`%s` (
     INDEX `idx_metric_name` (`MetricName`),
     INDEX `idx_time_unix` (`TimeUnix`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-%s

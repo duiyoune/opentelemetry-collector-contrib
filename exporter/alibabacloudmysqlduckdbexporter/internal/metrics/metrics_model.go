@@ -57,10 +57,10 @@ func SetLogger(l *zap.Logger) {
 	logger = l
 }
 
-// NewMetricsTable create metric tables with an expiry time to storage metric telemetry data
+// NewMetricsTable create metric tables to storage metric telemetry data
 func NewMetricsTable(ctx context.Context, tablesConfig MetricTablesConfigMapper, database, engine, ttlExpr string, db *sql.DB) error {
 	for key, ddlTemplate := range supportedMetricTypes {
-		query := fmt.Sprintf(ddlTemplate, database, tablesConfig[key].Name, ttlExpr)
+		query := fmt.Sprintf(ddlTemplate, database, tablesConfig[key].Name)
 		if _, err := db.ExecContext(ctx, query); err != nil {
 			return fmt.Errorf("exec create metrics table sql: %w", err)
 		}

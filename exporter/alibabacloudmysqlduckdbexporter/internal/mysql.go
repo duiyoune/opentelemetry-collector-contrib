@@ -7,7 +7,6 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-	"time"
 )
 
 const DefaultDatabase = "default"
@@ -52,21 +51,9 @@ func GetTableColumns(ctx context.Context, db *sql.DB, database, table string) ([
 	return columnNames, nil
 }
 
-// GenerateTTLExpr generates a TTL expression for MySQL/DuckDB table.
-// Note: MySQL doesn't support TTL natively, but DuckDB does.
-// For MySQL, this returns empty string. For DuckDB, it generates appropriate TTL syntax.
-func GenerateTTLExpr(ttl time.Duration, timeField string) string {
-	if ttl > 0 {
-		switch {
-		case ttl%(24*time.Hour) == 0:
-			return fmt.Sprintf(`TTL %s + INTERVAL %d DAY`, timeField, ttl/(24*time.Hour))
-		case ttl%time.Hour == 0:
-			return fmt.Sprintf(`TTL %s + INTERVAL %d HOUR`, timeField, ttl/time.Hour)
-		case ttl%time.Minute == 0:
-			return fmt.Sprintf(`TTL %s + INTERVAL %d MINUTE`, timeField, ttl/time.Minute)
-		default:
-			return fmt.Sprintf(`TTL %s + INTERVAL %d SECOND`, timeField, ttl/time.Second)
-		}
-	}
+// GenerateTTLExpr is deprecated. TTL is not supported in MySQL or DuckDB.
+// This function always returns empty string.
+func GenerateTTLExpr(ttl interface{}, timeField string) string {
+	// TTL is not supported, always return empty string
 	return ""
 }
