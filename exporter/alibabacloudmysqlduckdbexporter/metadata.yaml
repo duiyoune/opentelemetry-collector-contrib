@@ -1,0 +1,15 @@
+type: alibabacloudmysqlduckdb
+
+status:
+  class: exporter
+  stability:
+    alpha: [metrics]
+    beta: [traces, logs]
+  distributions: [contrib]
+  codeowners:
+    active: []
+
+tests:
+  config:
+    dsn: mysql://user:password@localhost:3306/database
+  skip_lifecycle: true
